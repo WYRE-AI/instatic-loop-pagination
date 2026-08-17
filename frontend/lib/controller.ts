@@ -69,6 +69,9 @@ export function attachPager(deps: ControllerDeps): AttachedPager {
   // Nothing to paginate: we are on page 1 and the server says that is all.
   if (state.publishedPage === 1 && !state.hasMore) return inert()
 
+  // Order matters: `suppressLoadMore` overwrites `data-instatic-loop-has-more`
+  // with "false" to make the host runtime stand down, so `state` MUST already
+  // be read. Swap these two lines and every pager loses its Next link.
   const dispose = suppressLoadMore(deps.loop)
 
   const container = deps.document.createElement('div')
