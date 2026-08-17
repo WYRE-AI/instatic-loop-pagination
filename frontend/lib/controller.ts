@@ -46,7 +46,7 @@ export interface AttachedPager {
   /** The inserted container, or null when the loop needed no pager. */
   readonly container: Element | null
   /** Total pages once known. Null while discovery is pending or failed. */
-  totalPages: number | null
+  readonly totalPages: number | null
   /** Stops observing for the host's Load-more button. */
   dispose(): void
   /** Resolves when discovery has settled (or immediately if it was free). */
