@@ -1,0 +1,35 @@
+{
+  "name": "instatic-loop-pagination",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Numbered pagination for Instatic CMS loops — real page-number links to the server-rendered pages the CMS already produces.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/WYRE-AI/instatic-loop-pagination.git"
+  },
+  "type": "module",
+  "engines": {
+    "bun": ">=1.3.0"
+  },
+  "scripts": {
+    "setup": "bun run scripts/setup.ts",
+    "build": "bun run ./.instatic/src/core/plugin-sdk/cli/index.ts build .",
+    "lint": "bun run ./.instatic/src/core/plugin-sdk/cli/index.ts lint .",
+    "test": "bun test tests/",
+    "typecheck": "bun run scripts/typecheck.ts"
+  },
+  "keywords": [
+    "instatic",
+    "instatic-plugin",
+    "pagination",
+    "loop",
+    "seo",
+    "accessibility"
+  ],
+  "devDependencies": {
+    "@happy-dom/global-registrator": "^20.0.0",
+    "@types/bun": "^1.3.0",
+    "typescript": "^5.9.0"
+  }
+}

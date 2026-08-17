@@ -1,0 +1,103 @@
+/*
+ * Pager styles.
+ *
+ * Injected as an inline <style> (see instatic-plugin.config.ts). Everything is
+ * expressed in `currentColor` and `em`, so the pager inherits the surrounding
+ * typography and palette instead of imposing a theme — the same stylesheet has
+ * to look deliberate on a light marketing site and a dark blog.
+ *
+ * Custom properties are the supported customisation surface: override
+ * `--instatic-pager-*` from your own site CSS, which loads after this block.
+ */
+
+.instatic-pager {
+  --instatic-pager-gap: 0.375em;
+  --instatic-pager-size: 2.25em;
+  --instatic-pager-radius: 0.5em;
+  --instatic-pager-border: color-mix(in srgb, currentColor 25%, transparent);
+  --instatic-pager-hover: color-mix(in srgb, currentColor 10%, transparent);
+  --instatic-pager-current: color-mix(in srgb, currentColor 15%, transparent);
+
+  margin: 2rem 0;
+}
+
+.instatic-pager__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--instatic-pager-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.instatic-pager__item {
+  margin: 0;
+  padding: 0;
+}
+
+.instatic-pager__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: var(--instatic-pager-size);
+  height: var(--instatic-pager-size);
+  padding: 0 0.75em;
+  border: 1px solid var(--instatic-pager-border);
+  border-radius: var(--instatic-pager-radius);
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color 120ms ease;
+}
+
+.instatic-pager__link:hover {
+  background-color: var(--instatic-pager-hover);
+}
+
+/* Never remove the focus ring — keyboard users navigate this strip. */
+.instatic-pager__link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.instatic-pager__link--current {
+  background-color: var(--instatic-pager-current);
+  font-weight: 600;
+}
+
+.instatic-pager__link--disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.instatic-pager__item--gap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--instatic-pager-size);
+  height: var(--instatic-pager-size);
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .instatic-pager__link {
+    transition: none;
+  }
+}
+
+/*
+ * Hide the host's "Load more" button on loops this plugin manages.
+ *
+ * Scoped to `[data-instatic-pager-managed]`, which ONLY the runtime sets. If
+ * the script fails to load or throws, the attribute is absent, this rule never
+ * matches, and the site falls back to the host's working Load-more button —
+ * the failure mode is "unchanged", not "no way to reach page 2".
+ */
+[data-instatic-pager-managed] .instatic-loop-load-more,
+[data-instatic-pager-managed] [data-instatic-loop-load-more] {
+  display: none !important;
+}

@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Unit tests
+        run: bun run test
+
+      # The plugin SDK is not on npm — the CLI and its types only exist inside
+      # the CMS repository, so typecheck/lint/build all need a checkout of it.
+      - name: Vendor the Instatic checkout
+        run: bun run setup
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Lint the plugin manifest
+        run: bun run lint
+
+      - name: Build the plugin package
+        run: bun run build
+
+      - name: Verify the upstream patch still applies
+        working-directory: .instatic
+        run: git apply --check ../upstream/0001-emit-loop-total-pages.patch
+
+      # The CLI writes the zip BESIDE the plugin directory, which is outside
+      # the workspace that upload-artifact can read. Bring it back in.
+      - name: Collect the built package
+        run: |
+          mkdir -p artifacts
+          cp -r dist artifacts/dist
+          cp ../instatic-loop-pagination.plugin.zip artifacts/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin-package
+          path: artifacts/
+          if-no-files-found: error

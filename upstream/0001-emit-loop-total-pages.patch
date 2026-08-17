@@ -1,0 +1,50 @@
+From: WYRE AI <engineering@wyre.ai>
+Subject: [PATCH] feat(publisher): emit the loop's total page count
+
+OPTIONAL. This plugin works without it — see upstream/README.md.
+
+`renderLoop()` already holds `data.totalItems` (the publisher's prefetch
+resolves it for every loop, and `loopPrefetch.ts` documents it as the value
+that "powers the future numeric paginator block"). It is dropped on the floor:
+the emitted attributes carry only `-page`, `-mode`, `-has-more` and
+`-page-size`, so a client-side numeric paginator has no way to learn how many
+pages exist and must binary-search the fragment endpoint to find the end.
+
+Emitting the derived page count closes that gap in one attribute, and costs
+nothing — no extra query, no extra request. `instatic-loop-pagination` reads
+`data-instatic-loop-total` opportunistically and skips discovery entirely when
+it is present.
+
+The count is derived rather than raw `totalItems` because the host is the side
+that knows both `pageSize` and the author's `offset`; making the client
+re-derive it would duplicate that arithmetic in every consumer.
+
+Applies to corebunch/instatic @ 6b055cf7.
+---
+ src/core/publisher/renderLoop.ts | 12 ++++++++++--
+ 1 file changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/src/core/publisher/renderLoop.ts b/src/core/publisher/renderLoop.ts
+index 1111111..2222222 100644
+--- a/src/core/publisher/renderLoop.ts
++++ b/src/core/publisher/renderLoop.ts
+@@ -111,10 +111,18 @@ export function renderLoop(
+   let attrs = ` data-instatic-loop="${escapeHtml(loopId)}"`
+   attrs += ` data-instatic-loop-page="${data.pageNumber}"`
+   if (isInfinite) {
++    const pageSize = typeof props.pageSize === 'number' ? Math.floor(props.pageSize) : 10
++    // Items reachable by this loop, after the author's fixed head offset.
++    const offset = typeof props.offset === 'number' && props.offset > 0 ? Math.floor(props.offset) : 0
++    const available = Math.max(0, data.totalItems - offset)
++    const totalPages = pageSize > 0 ? Math.max(1, Math.ceil(available / pageSize)) : 1
+     attrs += ` data-instatic-loop-mode="infinite"`
+     attrs += ` data-instatic-loop-has-more="${data.hasMore ? 'true' : 'false'}"`
+-    attrs += ` data-instatic-loop-page-size="${typeof props.pageSize === 'number' ? Math.floor(props.pageSize) : 10}"`
++    attrs += ` data-instatic-loop-page-size="${pageSize}"`
++    // Total page count. Lets a numeric paginator render "1 2 3 … 12" without
++    // probing the fragment endpoint to discover where the listing ends.
++    attrs += ` data-instatic-loop-total="${totalPages}"`
+     acc.infiniteLoopIds.add(loopId)
+   }
+
+   // Wrapper element — author-selectable via the shared htmlTag helper
