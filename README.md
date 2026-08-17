@@ -355,12 +355,20 @@ and is a difference worth knowing if you are debugging.
   [SEO](#seo-what-you-get-and-what-you-dont).
 - **Only manages `pagination: 'infinite'` loops.** Static (`'none'`) loops have
   no server-side page parameter to link to.
-- **Out-of-range page numbers dead-end.** A hand-typed
-  `?loop_…_page=99` on a 3-page listing renders an empty result set, and
-  Instatic's `renderLoop()` returns an empty string for a loop with no items —
-  so the wrapper element vanishes, the plugin finds nothing to attach to, and
-  there is no pager offering a way back. Links the plugin generates never point
-  out of range.
+- **Out-of-range page numbers dead-end.** Instatic's `renderLoop()` returns an
+  empty string for a loop with no items, so the wrapper element itself
+  disappears — the plugin finds nothing to attach to, and there is no pager
+  offering a way back. Verified live on a 2-page listing:
+
+  ```console
+  $ curl -s "https://conduit.wyre.ai/blog?loop_Oz1G1FKV5FyxdlFDNKeZP_page=99" \
+      | grep -c 'data-instatic-loop='
+  0
+  ```
+
+  The page still returns 200 with full site chrome, just no listing. Links the
+  plugin generates never point out of range; this only affects hand-typed or
+  stale URLs.
 - **The cached page count can be up to `data-cache-seconds` stale** after
   publishing new posts. There is no publish-version token in the published
   markup to invalidate against. Worst case is one wrong trailing page number
@@ -388,7 +396,9 @@ $ bun run lint        # instatic-plugin lint
 $ bun run build       # dist/ + ../instatic-loop-pagination.plugin.zip
 ```
 
-Actual output on `6b055cf7`, 2026-08-17:
+CI runs all of these on a clean runner from a fresh clone, so the documented
+install steps are exercised on every push. Local output on `6b055cf7`,
+2026-08-17:
 
 ```console
 $ bun run test
